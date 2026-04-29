@@ -77,8 +77,7 @@ export async function createCheckoutSession(input: CreateCheckoutSessionProps) {
               images: tour.imageUrl ? [tour.imageUrl] : [],
             },
             unit_amount: convertEuroToCents(
-              tour.pricePerPersonInEuro as any
-            ),
+            tour.pricePerPersonInEuro as unknown as number,            ),
           },
           quantity: numberOfGuests,
         },
