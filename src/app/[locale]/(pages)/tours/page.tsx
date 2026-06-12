@@ -3,6 +3,8 @@ import { Suspense } from 'react';
 import Spinner from '@components/Spinner';
 import TourList from '@components/TourList';
 
+import { TOURS_PAGE_PATH } from '@utils/constants';
+
 import ToursHeroSection from '@sections/tours/ToursHeroSection';
 
 const ToursPage = () => {
@@ -16,7 +18,7 @@ const ToursPage = () => {
           </div>
         }
       >
-        <TourList />
+        <TourList basePath={TOURS_PAGE_PATH} />
       </Suspense>
     </main>
   );

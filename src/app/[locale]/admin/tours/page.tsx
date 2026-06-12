@@ -26,6 +26,9 @@ const Tours = async () => {
                 Name
               </th>
               <th className="px-4 py-2 text-left border border-gray-200">
+                Categories
+              </th>
+              <th className="px-4 py-2 text-left border border-gray-200">
                 Description
               </th>
               <th className="px-4 py-2 text-left border border-gray-200">
@@ -53,6 +56,18 @@ const Tours = async () => {
               <tr key={tour.id} className="hover:bg-gray-50">
                 <td className="px-4 py-2 border border-gray-200">
                   {tour.nameENG}
+                </td>
+                <td className="px-4 py-2 border border-gray-200">
+                  <div className="flex flex-wrap gap-2">
+                    {tour.categories.map(category => (
+                      <span
+                        key={category.id}
+                        className="px-2 py-1 text-xs rounded-full bg-blue-100 text-white-100"
+                      >
+                        {category.nameENG}
+                      </span>
+                    ))}
+                  </div>
                 </td>
                 <td className="px-4 py-2 border border-gray-200">
                   {tour.descriptionENG.length > 50

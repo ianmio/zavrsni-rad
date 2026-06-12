@@ -11,11 +11,13 @@ export type BookingData = {
   numberOfGuests: number;
   paymentStatus: PaymentStatus;
   totalPriceInEuro: number;
-  stripeSessionId: string;
+  stripeSessionId?: string | null;
+  stripePaymentIntentId?: string | null;
   tourId: number;
 };
 
 export type SessionMetadata = {
+  bookingId: string;
   tourId: string;
   numberOfGuests: string;
   bookedDate: string;

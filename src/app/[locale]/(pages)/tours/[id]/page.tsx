@@ -39,9 +39,12 @@ const TourDetailPage = async ({ params }: TourDetailPageProps) => {
     <main>
       <TourHeroSection
         heroImageSrc={tour.imageUrl}
+        categories={tour.categories.map(category =>
+          locale === 'en' ? category.nameENG : category.nameCRO
+        )}
         tourName={locale === 'en' ? tour.nameENG : tour.nameCRO}
         maxGuests={tour.maxGuests}
-        pricePerPersonInEuro={tour.pricePerPersonInEuro as any}
+        pricePerPersonInEuro={tour.pricePerPersonInEuro}
         startTime={tour.startTime}
         durationInMinutes={tour.durationInMinutes}
       />
@@ -77,7 +80,7 @@ const TourDetailPage = async ({ params }: TourDetailPageProps) => {
           maxGuests={tour.maxGuests}
           startTime={tour.startTime}
           tourId={tour.id}
-          pricePerPerson={tour.pricePerPersonInEuro as any}
+          pricePerPerson={tour.pricePerPersonInEuro}
           tourName={locale === 'en' ? tour.nameENG : tour.nameCRO}
           session={session}
         />

@@ -4,7 +4,8 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 
-import { editTour, getTour } from '@server/actions/tour';
+import { getAdventureTypes } from '@server/actions/adventure-type';
+import { editTour, getTourForAdmin } from '@server/actions/tour';
 
 import TourForm from '../../TourForm';
 
@@ -12,6 +13,9 @@ export default function EditTour() {
   const pathname = usePathname();
   const router = useRouter();
   const [tourData, setTourData] = useState<any>(null);
+  const [adventureTypes, setAdventureTypes] = useState<
+    { id: number; nameENG: string; nameCRO: string }[]
+  >([]);
   const [loading, setLoading] = useState(true);
 
   // Extract the tourId from the URL or path
@@ -20,10 +24,14 @@ export default function EditTour() {
   useEffect(() => {
     const fetchTourData = async () => {
       try {
-        const data = await getTour(tourId);
+        const [data, adventureTypeData] = await Promise.all([
+          getTourForAdmin(tourId),
+          getAdventureTypes(),
+        ]);
 
         if (data) {
           setTourData(data);
+          setAdventureTypes(adventureTypeData);
         } else {
           toast.error('Tour not found');
           router.push('/admin/tours');
@@ -59,6 +67,7 @@ export default function EditTour() {
       {tourData ? (
         <TourForm
           actionType="edit"
+          adventureTypes={adventureTypes}
           initialData={tourData}
           onSubmit={handleEditTour}
         />

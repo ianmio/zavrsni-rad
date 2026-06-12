@@ -14,7 +14,31 @@
     "titleTextTwo": "tours",
     "choose": "choose the tour",
     "many-options": "many options",
-    "description": "Experience the magic of our LED light tours by day or night. Nights offer an unforgettable glow on the water."
+    "description": "Experience the magic of our LED light tours by day or night. Nights offer an unforgettable glow on the water.",
+    "filtersTitle": "filter tours",
+    "filtersDescription": "Narrow the list by category, price, duration, and sorting.",
+    "searchLabel": "Search",
+    "searchPlaceholder": "Search by name, description, or location",
+    "minPriceLabel": "Min price (€)",
+    "maxPriceLabel": "Max price (€)",
+    "durationLabel": "Duration",
+    "allDurations": "All durations",
+    "durationShort": "Up to 2h",
+    "durationMedium": "2h to 4h",
+    "durationLong": "4h to 6h",
+    "durationFullDay": "More than 6h",
+    "categoriesLabel": "Categories",
+    "sortByLabel": "Sort by",
+    "sortOrderLabel": "Order",
+    "sortNewest": "Newest",
+    "sortName": "Name",
+    "sortPrice": "Price",
+    "sortDuration": "Duration",
+    "sortDescending": "Descending",
+    "sortAscending": "Ascending",
+    "applyFilters": "Apply filters",
+    "resetFilters": "Reset filters",
+    "noResults": "No tours match the current filters."
   },
   "About": {
     "titleTextOne": "about",
@@ -68,6 +92,9 @@
     "date": "Date",
     "total": "Total",
     "checkout": "Checkout",
-    "explore": "Explore"
+    "explore": "Explore",
+    "pending": "Pending",
+    "declined": "Declined",
+    "completed": "Completed"
   }
 }

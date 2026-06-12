@@ -13,6 +13,7 @@ import { formatDuration } from '@utils/time';
 type TourHeroSectionProps = {
   heroImageSrc: string;
   tourName: string;
+  categories: string[];
   durationInMinutes: number;
   pricePerPersonInEuro: number;
   maxGuests: number;
@@ -22,6 +23,7 @@ type TourHeroSectionProps = {
 const TourHeroSection = ({
   heroImageSrc,
   tourName,
+  categories,
   durationInMinutes,
   maxGuests,
   pricePerPersonInEuro,
@@ -41,6 +43,16 @@ const TourHeroSection = ({
         <h1 className="text-[28px] leading-[39.2px] md:text-[36px] md:leading-[50.4px] font-semibold uppercase">
           {tourName}
         </h1>
+        <div className="flex flex-wrap gap-2 md:gap-3">
+          {categories.map(category => (
+            <span
+              key={category}
+              className="px-3 py-1 border border-[#E4EBEE] text-xs uppercase tracking-[0.1em]"
+            >
+              {category}
+            </span>
+          ))}
+        </div>
         <ul className="text-[16px] leading-[20px] md:text-[20px] md:leading-[24px] tracking-[-0.04em] font-normal flex md:gap-10 md:gap-y-0 flex-wrap gap-x-12 gap-y-3 uppercase">
           <li className="flex items-center gap-2 md:gap-1">
             <Clock color="#E4EBEE" className="w-6 h-6 md:w-8 md:h-8" />

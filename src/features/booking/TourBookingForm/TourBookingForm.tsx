@@ -1,8 +1,7 @@
 'use client';
 
 import { Session } from 'next-auth';
-import { signIn, useSession } from 'next-auth/react';
-import { revalidatePath } from 'next/cache';
+import { signIn } from 'next-auth/react';
 import { MouseEvent, useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 
@@ -14,13 +13,12 @@ import { Dayjs } from 'dayjs';
 import Spinner from '@components/Spinner';
 
 import { findFirstAvailableDate } from '@utils/booking';
-import { DEFAULT_TIMEZONE, TOURS_PAGE_PATH } from '@utils/constants';
+import { DEFAULT_TIMEZONE } from '@utils/constants';
 import { formatToEuro } from '@utils/currencyFormatter';
 import { getErrorMessage } from '@utils/error';
 import getStripe from '@utils/get-stripe';
 import { cn } from '@utils/tailwind';
 
-import { useCurrentSession } from './useCurrentSession';
 import { useTranslations } from 'next-intl';
 
 type TourBookingFormProps = {
@@ -93,7 +91,6 @@ const TourBookingForm = ({
       toast.error(errorMessage);
     } finally {
       setIsSubmitting(false);
-      revalidatePath(TOURS_PAGE_PATH);
     }
   };
 

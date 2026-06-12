@@ -104,27 +104,45 @@ export async function POST(req: Request) {
   switch (event.type) {
     case 'checkout.session.completed': {
       const session = event.data.object;
-      const { tourId, numberOfGuests, bookedDate, tourName, userId } =
-        session.metadata! as SessionMetadata;
+      const metadata = session.metadata as SessionMetadata | null;
 
-      await db.booking.create({
-        data: {
-          bookedDate: new Date(bookedDate),
-          tourId: parseInt(tourId),
-          numberOfGuests: parseInt(numberOfGuests),
-          totalPriceInEuro: session.amount_total! / 100,
-          paymentStatus: PaymentStatus.COMPLETED,
-          stripeSessionId: session.id,
-          userId,
+      if (!metadata?.bookingId) {
+        break;
+      }
+
+      const existingBooking = await db.booking.findUnique({
+        where: {
+          id: Number(metadata.bookingId),
         },
       });
 
-      if (session.customer_details?.email) {
+      if (!existingBooking) {
+        break;
+      }
+
+      const booking = await db.booking.update({
+        where: {
+          id: existingBooking.id,
+        },
+        data: {
+          paymentStatus: PaymentStatus.COMPLETED,
+          stripeSessionId: session.id,
+          stripePaymentIntentId:
+            typeof session.payment_intent === 'string'
+              ? session.payment_intent
+              : session.payment_intent?.id ?? null,
+        },
+      });
+
+      if (
+        existingBooking.paymentStatus !== PaymentStatus.COMPLETED &&
+        session.customer_details?.email
+      ) {
         const tourDetails = `
-        Tour Name: ${tourName}<br>
-        Date: ${dayjs(bookedDate).tz(DEFAULT_TIMEZONE).format('MMMM D, YYYY h:mm A')}<br>
-        Number of Guests: ${numberOfGuests}<br>
-        Total Price: €${(session.amount_total! / 100).toFixed(2)}
+        Tour Name: ${metadata.tourName}<br>
+        Date: ${dayjs(metadata.bookedDate).tz(DEFAULT_TIMEZONE).format('MMMM D, YYYY h:mm A')}<br>
+        Number of Guests: ${metadata.numberOfGuests}<br>
+        Total Price: €${Number(booking.totalPriceInEuro).toFixed(2)}
       `;
 
         await sendConfirmationEmail(
@@ -140,23 +158,21 @@ export async function POST(req: Request) {
         );
       }
 
-      console.log('Booking created successfully for completed session.');
+      console.log('Booking updated successfully for completed session.');
       break;
     }
 
     case 'payment_intent.succeeded': {
       const paymentIntent = event.data.object as Stripe.PaymentIntent;
 
-      const booking = await db.booking.findFirst({
-        where: { stripeSessionId: paymentIntent.id },
+      await db.booking.updateMany({
+        where: {
+          stripePaymentIntentId: paymentIntent.id,
+        },
+        data: {
+          paymentStatus: PaymentStatus.COMPLETED,
+        },
       });
-
-      if (booking) {
-        await db.booking.update({
-          where: { id: booking.id },
-          data: { paymentStatus: PaymentStatus.COMPLETED },
-        });
-      }
       console.log('Payment succeeded. Status updated.');
       break;
     }
@@ -164,34 +180,31 @@ export async function POST(req: Request) {
     case 'payment_intent.payment_failed': {
       const paymentIntent = event.data.object as Stripe.PaymentIntent;
 
-      const booking = await db.booking.findFirst({
-        where: { stripeSessionId: paymentIntent.id },
+      await db.booking.updateMany({
+        where: {
+          stripePaymentIntentId: paymentIntent.id,
+        },
+        data: {
+          paymentStatus: PaymentStatus.DECLINED,
+        },
       });
-
-      if (booking) {
-        await db.booking.update({
-          where: { id: booking.id },
-          data: { paymentStatus: PaymentStatus.FAILED },
-        });
-      }
       console.log('Payment failed. Status updated.');
       break;
     }
 
-    case 'charge.refunded': {
-      const charge = event.data.object as Stripe.Charge;
+    case 'checkout.session.expired':
+    case 'checkout.session.async_payment_failed': {
+      const session = event.data.object as Stripe.Checkout.Session;
 
-      const booking = await db.booking.findFirst({
-        where: { stripeSessionId: charge.payment_intent as string },
+      await db.booking.updateMany({
+        where: {
+          stripeSessionId: session.id,
+        },
+        data: {
+          paymentStatus: PaymentStatus.DECLINED,
+        },
       });
-
-      if (booking) {
-        await db.booking.update({
-          where: { id: booking.id },
-          data: { paymentStatus: PaymentStatus.REFUNDED },
-        });
-      }
-      console.log('Payment refunded. Status updated.');
+      console.log('Checkout expired or async payment failed. Status updated.');
       break;
     }
 
@@ -199,7 +212,10 @@ export async function POST(req: Request) {
       console.log(`Unhandled event type: ${event.type}`);
   }
 
+  revalidatePath('/');
   revalidatePath(TOURS_PAGE_PATH);
+  revalidatePath('/admin/bookings');
+  revalidatePath('/user/bookings');
 
   return new Response('OK', { status: 200 });
 }

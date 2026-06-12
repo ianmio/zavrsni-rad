@@ -31,14 +31,18 @@ const Actions = ({
           Edit
         </button>
       </Link>
-      
-        <button
-          className="px-3 py-1 bg-red-500 text-white-100 rounded "
-          onClick={() => setIsModalOpen(true)} // Open the confirmation modal
-        >
-          Delete
-        </button>
-      
+      <button
+        className="px-3 py-1 bg-red-500 text-white-100 rounded disabled:opacity-50"
+        onClick={() => setIsModalOpen(true)}
+        disabled={hasBookings}
+        title={
+          hasBookings
+            ? 'Tours with bookings cannot be deleted.'
+            : 'Delete this tour'
+        }
+      >
+        Delete
+      </button>
 
       {/* Confirmation Modal */}
       {isModalOpen && (

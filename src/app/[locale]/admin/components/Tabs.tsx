@@ -31,6 +31,17 @@ const Tabs = () => {
           Tours
         </button>
       </Link>
+      <Link href="/admin/adventure-types">
+        <button
+          className={`py-2 px-4 rounded ${
+            pathname.includes('/admin/adventure-types')
+              ? 'bg-blue-500 text-white-100'
+              : 'bg-gray-200'
+          }`}
+        >
+          Adventure Types
+        </button>
+      </Link>
       <Link href="/admin/bookings">
         <button
           className={`py-2 px-4 rounded ${

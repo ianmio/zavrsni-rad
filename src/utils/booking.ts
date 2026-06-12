@@ -1,4 +1,4 @@
-import { Booking } from '@prisma/client';
+import { Booking, PaymentStatus } from '@prisma/client';
 import dayjs from 'dayjs';
 import timezone from 'dayjs/plugin/timezone';
 import utc from 'dayjs/plugin/utc';
@@ -10,8 +10,17 @@ import { DEFAULT_TIMEZONE } from './constants';
 dayjs.extend(utc);
 dayjs.extend(timezone);
 
-export function aggregateBookingsByDate(bookings: Booking[]) {
+type BookingAvailabilityRecord = Pick<
+  Booking,
+  'bookedDate' | 'numberOfGuests' | 'paymentStatus'
+>;
+
+export function aggregateBookingsByDate(bookings: BookingAvailabilityRecord[]) {
   return bookings.reduce((acc, booking) => {
+    if (booking.paymentStatus === PaymentStatus.DECLINED) {
+      return acc;
+    }
+
     const formattedDate = dayjs(booking.bookedDate)
       .tz(DEFAULT_TIMEZONE)
       .format('YYYY-MM-DD');

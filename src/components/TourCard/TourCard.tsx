@@ -14,6 +14,7 @@ type TourCardProps = {
   href: string;
   image: string;
   name: string;
+  categories: string[];
   pricePerPersonInEuro: number;
   durationInMinutes: number;
   maxGuests: number;
@@ -24,6 +25,7 @@ const TourCard = ({
   href,
   image,
   name,
+  categories,
   pricePerPersonInEuro,
   durationInMinutes,
   maxGuests,
@@ -50,6 +52,16 @@ const TourCard = ({
         <p className="uppercase text-[20px] leading-[28px] tracking-[-0.04em] mb-3">
           {name}
         </p>
+        <div className="flex flex-wrap gap-2 mb-4">
+          {categories.map(category => (
+            <span
+              key={category}
+              className="px-2 py-1 text-xs uppercase tracking-[0.08em] bg-[#D6E8EF] text-[#454553]"
+            >
+              {category}
+            </span>
+          ))}
+        </div>
         <ul className="flex gap-2 md:gap-4 items-center justify-start uppercase text-[16px] leading-[20px] text-pink-500 flex-wrap">
           <li className="flex gap-1.5 items-center">
             <Clock />

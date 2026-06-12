@@ -68,7 +68,7 @@ const MyBookings = async () => {
                   {Number(booking.totalPriceInEuro).toFixed(2)}
                 </td>
                 <td className="px-4 py-2 border border-gray-200">
-                  {booking.paymentStatus}
+                  {formatPaymentStatus(booking.paymentStatus)}
                 </td>
               </tr>
             ))}
@@ -78,5 +78,9 @@ const MyBookings = async () => {
     </div>
   );
 };
+
+function formatPaymentStatus(status: string) {
+  return status.charAt(0) + status.slice(1).toLowerCase();
+}
 
 export default MyBookings;

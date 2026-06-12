@@ -14,7 +14,31 @@
     "titleTextTwo": "ture",
     "choose": "odaberi turu",
     "many-options": "mnoge opcije",
-    "description": "Doživite čaroliju naših LED tura danju ili noću. Noći donose nezaboravan sjaj na vodi."
+    "description": "Doživite čaroliju naših LED tura danju ili noću. Noći donose nezaboravan sjaj na vodi.",
+    "filtersTitle": "filtriraj ture",
+    "filtersDescription": "Suzi popis po kategoriji, cijeni, trajanju i sortiranju.",
+    "searchLabel": "Pretraga",
+    "searchPlaceholder": "Pretraži po nazivu, opisu ili lokaciji",
+    "minPriceLabel": "Min cijena (€)",
+    "maxPriceLabel": "Max cijena (€)",
+    "durationLabel": "Trajanje",
+    "allDurations": "Sva trajanja",
+    "durationShort": "Do 2h",
+    "durationMedium": "2h do 4h",
+    "durationLong": "4h do 6h",
+    "durationFullDay": "Više od 6h",
+    "categoriesLabel": "Kategorije",
+    "sortByLabel": "Sortiraj po",
+    "sortOrderLabel": "Redoslijed",
+    "sortNewest": "Najnovije",
+    "sortName": "Naziv",
+    "sortPrice": "Cijena",
+    "sortDuration": "Trajanje",
+    "sortDescending": "Silazno",
+    "sortAscending": "Uzlazno",
+    "applyFilters": "Primijeni filtere",
+    "resetFilters": "Resetiraj filtere",
+    "noResults": "Nijedna tura ne odgovara trenutnim filterima."
   },
   "About": {
     "titleTextOne": "o",
@@ -68,6 +92,9 @@
     "date": "Datum",
     "total": "Ukupno",
     "checkout": "Plaćanje",
-    "explore": "Istraži"
+    "explore": "Istraži",
+    "pending": "Na čekanju",
+    "declined": "Odbijeno",
+    "completed": "Plaćeno"
   }
 }

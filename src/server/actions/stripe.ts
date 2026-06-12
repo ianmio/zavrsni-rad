@@ -2,7 +2,11 @@
 
 import { auth } from '@auth';
 import env from '@env';
+import { PaymentStatus } from '@prisma/client';
+import { db } from '@server/db';
 import dayjs from 'dayjs';
+import timezone from 'dayjs/plugin/timezone';
+import utc from 'dayjs/plugin/utc';
 import { z } from 'zod';
 
 import {
@@ -16,6 +20,9 @@ import stripe from '@utils/stripe';
 
 import { getTour } from './tour';
 
+dayjs.extend(utc);
+dayjs.extend(timezone);
+
 const createCheckoutSessionSchema = z.object({
   tourId: z.number().int().positive(),
   numberOfGuests: z.number().int().min(MIN_NUMBER_OF_GUESTS),
@@ -25,6 +32,9 @@ const createCheckoutSessionSchema = z.object({
 type CreateCheckoutSessionProps = z.infer<typeof createCheckoutSessionSchema>;
 
 export async function createCheckoutSession(input: CreateCheckoutSessionProps) {
+  let bookingId: number | null = null;
+  let sessionCreated = false;
+
   try {
     const { tourId, numberOfGuests, bookedDate } =
       createCheckoutSessionSchema.parse(input);
@@ -46,7 +56,7 @@ export async function createCheckoutSession(input: CreateCheckoutSessionProps) {
       .format('YYYY-MM-DD');
 
     const availableSpotsForSelectedDate =
-      tour.maxGuests - tour.bookedDates[formattedBookedDate];
+      tour.maxGuests - (tour.bookedDates[formattedBookedDate] || 0);
 
     if (
       numberOfGuests < MIN_NUMBER_OF_GUESTS ||
@@ -57,9 +67,24 @@ export async function createCheckoutSession(input: CreateCheckoutSessionProps) {
 
     const authSession = await auth();
 
-    if (!authSession) {
+    if (!authSession?.user.id || !authSession.user.email || !authSession.user.name) {
       throw new Error('You need to be logged in to book a tour!');
     }
+
+    const totalPriceInEuro = numberOfGuests * tour.pricePerPersonInEuro;
+
+    const pendingBooking = await db.booking.create({
+      data: {
+        bookedDate: new Date(bookedDate),
+        tourId,
+        numberOfGuests,
+        totalPriceInEuro,
+        paymentStatus: PaymentStatus.PENDING,
+        userId: authSession.user.id,
+      },
+    });
+
+    bookingId = pendingBooking.id;
 
     const session = await stripe.checkout.sessions.create({
       payment_method_types: ['card'],
@@ -76,9 +101,7 @@ export async function createCheckoutSession(input: CreateCheckoutSessionProps) {
                 .format('MMMM D, YYYY h:mm A')}`,
               images: tour.imageUrl ? [tour.imageUrl] : [],
             },
-            unit_amount: convertEuroToCents(
-              tour.pricePerPersonInEuro as any
-            ),
+            unit_amount: convertEuroToCents(tour.pricePerPersonInEuro),
           },
           quantity: numberOfGuests,
         },
@@ -87,19 +110,39 @@ export async function createCheckoutSession(input: CreateCheckoutSessionProps) {
       success_url: `${env.NEXT_PUBLIC_SITE_URL}/tours/${tourId}`,
       cancel_url: `${env.NEXT_PUBLIC_SITE_URL}${TOURS_PAGE_PATH}`,
       metadata: {
-        tourId,
-        numberOfGuests,
+        bookingId: String(pendingBooking.id),
+        tourId: String(tourId),
+        numberOfGuests: String(numberOfGuests),
         bookedDate,
         tourName: tour.nameENG,
-        userId: authSession.user.id!,
-        email: authSession.user.email!,
-        name: authSession.user.name!,
+        userId: authSession.user.id,
+        email: authSession.user.email,
+        name: authSession.user.name,
         role: authSession.user.role!,
+      },
+    });
+
+    sessionCreated = true;
+
+    await db.booking.update({
+      where: {
+        id: pendingBooking.id,
+      },
+      data: {
+        stripeSessionId: session.id,
       },
     });
 
     return session.id;
   } catch (error) {
+    if (bookingId && !sessionCreated) {
+      await db.booking.delete({
+        where: {
+          id: bookingId,
+        },
+      });
+    }
+
     const errorMessage = getErrorMessage(error);
     throw new Error(errorMessage);
   }

@@ -5,6 +5,11 @@ import { UploadButton } from '@utils/uploadthing';
 
 type TourFormProps = {
   actionType: 'create' | 'edit';
+  adventureTypes: {
+    id: number;
+    nameENG: string;
+    nameCRO: string;
+  }[];
   initialData?: {
     nameENG: string;
     nameCRO: string;
@@ -18,11 +23,17 @@ type TourFormProps = {
     durationInMinutes: string;
     startTime: string;
     imageUrl: string;
+    adventureTypeIds: number[];
   };
   onSubmit: (data: any) => Promise<void>;
 };
 
-const TourForm = ({ actionType, initialData, onSubmit }: TourFormProps) => {
+const TourForm = ({
+  actionType,
+  adventureTypes,
+  initialData,
+  onSubmit,
+}: TourFormProps) => {
   const [tourData, setTourData] = useState({
     nameENG: '',
     nameCRO: '',
@@ -36,6 +47,7 @@ const TourForm = ({ actionType, initialData, onSubmit }: TourFormProps) => {
     durationInMinutes: '',
     startTime: '',
     imageUrl: '',
+    adventureTypeIds: [] as number[],
     ...initialData,
   });
 
@@ -57,6 +69,19 @@ const TourForm = ({ actionType, initialData, onSubmit }: TourFormProps) => {
     }));
   };
 
+  const handleAdventureTypeToggle = (adventureTypeId: number) => {
+    setTourData(prev => {
+      const alreadySelected = prev.adventureTypeIds.includes(adventureTypeId);
+
+      return {
+        ...prev,
+        adventureTypeIds: alreadySelected
+          ? prev.adventureTypeIds.filter(id => id !== adventureTypeId)
+          : [...prev.adventureTypeIds, adventureTypeId],
+      };
+    });
+  };
+
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setLoading(true);
@@ -69,6 +94,7 @@ const TourForm = ({ actionType, initialData, onSubmit }: TourFormProps) => {
         pricePerPersonInEuro: +tourData.pricePerPersonInEuro,
         maxGuests: +tourData.maxGuests,
         durationInMinutes: +tourData.durationInMinutes,
+        adventureTypeIds: tourData.adventureTypeIds,
       });
     } catch (error) {
       console.error('Error submitting form:', error);
@@ -222,6 +248,34 @@ const TourForm = ({ actionType, initialData, onSubmit }: TourFormProps) => {
           />
         </div>
 
+        <div>
+          <p className="block text-sm font-medium text-gray-700 mb-2">
+            Adventure Types
+          </p>
+          <div className="grid gap-2 md:grid-cols-2">
+            {adventureTypes.map(adventureType => (
+              <label
+                key={adventureType.id}
+                className="flex items-center gap-2 border rounded px-3 py-2"
+              >
+                <input
+                  type="checkbox"
+                  checked={tourData.adventureTypeIds.includes(adventureType.id)}
+                  onChange={() => handleAdventureTypeToggle(adventureType.id)}
+                />
+                <span>
+                  {adventureType.nameENG} / {adventureType.nameCRO}
+                </span>
+              </label>
+            ))}
+          </div>
+          {!tourData.adventureTypeIds.length && (
+            <p className="text-sm text-red-500 mt-2">
+              Select at least one adventure type.
+            </p>
+          )}
+        </div>
+
         {/* Price & Max Guests */}
         <div className="grid grid-cols-2 gap-4">
           <div>
@@ -316,6 +370,11 @@ const TourForm = ({ actionType, initialData, onSubmit }: TourFormProps) => {
               }));
             }}
           />
+          {tourData.imageUrl && (
+            <p className="text-sm text-gray-500 mt-2 break-all">
+              Current image: {tourData.imageUrl}
+            </p>
+          )}
         </div>
 
         {/* Image Preview */}
@@ -335,7 +394,7 @@ const TourForm = ({ actionType, initialData, onSubmit }: TourFormProps) => {
         {/* Submit Button */}
         <button
           type="submit"
-          disabled={loading}
+          disabled={loading || !tourData.adventureTypeIds.length}
           className="py-2 px-4 bg-blue-500 text-white rounded w-full disabled:bg-gray-300"
         >
           {loading
