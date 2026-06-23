@@ -34,10 +34,16 @@ const MyBookings = async () => {
           <thead className="bg-gray-100">
             <tr>
               <th className="px-4 py-2 text-left border border-gray-200">
+                {t('booking-id')}
+              </th>
+              <th className="px-4 py-2 text-left border border-gray-200">
                 {t('tour-name')}
               </th>
               <th className="px-4 py-2 text-left border border-gray-200">
                 {t('booked-date')}
+              </th>
+              <th className="px-4 py-2 text-left border border-gray-200">
+                {t('booking-created-at')}
               </th>
               <th className="px-4 py-2 text-left border border-gray-200">
                 {t('number-of-guests')}
@@ -54,12 +60,18 @@ const MyBookings = async () => {
             {bookings.map(booking => (
               <tr key={booking.id} className="hover:bg-gray-50">
                 <td className="px-4 py-2 border border-gray-200">
+                  {booking.id}
+                </td>
+                <td className="px-4 py-2 border border-gray-200">
                   {locale === 'en'
                     ? booking.tour.nameENG
                     : booking.tour.nameCRO}
                 </td>
                 <td className="px-4 py-2 border border-gray-200">
                   {new Date(booking.bookedDate).toLocaleString()}
+                </td>
+                <td className="px-4 py-2 border border-gray-200">
+                  {new Date(booking.createdAt).toLocaleString()}
                 </td>
                 <td className="px-4 py-2 border border-gray-200">
                   {booking.numberOfGuests}
