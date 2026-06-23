@@ -139,6 +139,7 @@ export async function POST(req: Request) {
         session.customer_details?.email
       ) {
         const tourDetails = `
+        Booking ID: ${booking.id}<br>
         Tour Name: ${metadata.tourName}<br>
         Date: ${dayjs(metadata.bookedDate).tz(DEFAULT_TIMEZONE).format('MMMM D, YYYY h:mm A')}<br>
         Number of Guests: ${metadata.numberOfGuests}<br>
